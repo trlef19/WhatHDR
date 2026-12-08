@@ -26,7 +26,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -92,7 +91,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Preview(wallpaper = Wallpapers.GREEN_DOMINATED_EXAMPLE)
 @Composable
 fun HDRApp(isHDR: Boolean = true, hdrCapabilities: IntArray = intArrayOf(HDR_TYPE_HDR10_PLUS, HDR_TYPE_DOLBY_VISION, HDR_TYPE_HDR10, HDR_TYPE_HLG), context: Context = LocalContext.current) {
@@ -164,7 +162,8 @@ fun HdrList(innerPadding: PaddingValues, hdrCapabilities: IntArray, context: Con
     Column(modifier = Modifier
         .padding(innerPadding)
         .padding(bottom = 16.dp)
-        .fillMaxSize(),verticalArrangement = Arrangement.SpaceBetween) {
+        .fillMaxSize(),
+        verticalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.padding(10.dp)) {
             hdrTypesAvailable(hdrCapabilities).forEachIndexed { index, hdrInfo ->
                 ExpandableHdrItem(index, hdrCapabilities.size, hdrInfo)
@@ -183,10 +182,8 @@ fun HdrList(innerPadding: PaddingValues, hdrCapabilities: IntArray, context: Con
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                         val intent = Intent(context, HDRService::class.java)
 
-                        if (isChecked)
-                            intent.action = HDRService.Actions.START.toString()
-                        else
-                            intent.action = HDRService.Actions.STOP.toString()
+                        if (isChecked) intent.action = HDRService.Actions.START.toString()
+                        else intent.action = HDRService.Actions.STOP.toString()
 
                         context.startService(intent)
                     },
@@ -208,8 +205,10 @@ fun HdrList(innerPadding: PaddingValues, hdrCapabilities: IntArray, context: Con
                             imageVector = check,
                             contentDescription = null,
                             modifier = Modifier.size(SwitchDefaults.IconSize),
-                        )}
-                } )
+                        )
+                    }
+                }
+                )
             }
         }
     }

@@ -4,8 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -23,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.app.whathdr.HdrInfo
 import com.app.whathdr.R
 import com.app.whathdr.ui.icons.expandLess
@@ -30,15 +29,14 @@ import com.app.whathdr.ui.icons.expandMore
 import com.app.whathdr.ui.theme.AppFonts.googleFlex600
 import com.app.whathdr.ui.theme.WhatHDRTheme
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpandableHdrItem(index: Int, totalItems: Int, hdrInfo: HdrInfo) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     SegmentedListItem(
         modifier = Modifier.fillMaxWidth()
-            .animateContentSize()
             .padding(bottom = 4.dp)
+            .animateContentSize()
             .clickable {
                 isExpanded = !isExpanded
                 haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
@@ -49,7 +47,8 @@ fun ExpandableHdrItem(index: Int, totalItems: Int, hdrInfo: HdrInfo) {
         overlineContent = {
             Text(
                 text = hdrInfo.name,
-                style = TextStyle(fontFamily = googleFlex600)
+                style = TextStyle(fontFamily = googleFlex600),
+                fontSize = 18.sp
             )
         },
         trailingContent = {
