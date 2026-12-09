@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://m3-markdown-badges.vercel.app/stars/6/3/trlef19/WhatHDR">
+<img src="https://m3-markdown-badges.vercel.app/stars/6/2/trlef19/WhatHDR">
 <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Kotlin/kotlin2.svg">
 <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceGPLv3/licencegplv32.svg">
 </p>
