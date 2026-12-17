@@ -3,6 +3,7 @@ package com.app.whathdr
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,19 +23,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -49,8 +56,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Wallpapers
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEach
@@ -59,6 +69,7 @@ import com.app.whathdr.ui.icons.arrowBack
 import com.app.whathdr.ui.icons.infoIcon
 import com.app.whathdr.ui.icons.license
 import com.app.whathdr.ui.icons.person
+import com.app.whathdr.ui.theme.AppFonts
 import com.app.whathdr.ui.theme.AppFonts.robotoFlexTopBar
 import com.app.whathdr.ui.theme.MyTypography
 import com.app.whathdr.ui.theme.WhatHDRTheme
@@ -72,11 +83,16 @@ class AboutActivity : androidx.activity.ComponentActivity() {
     }
 }
 
+data class SocialLink(
+    val icon: Int,
+    val label: String,
+    val url: String
+)
 @Composable
 fun AboutScreen() {
     val context = LocalContext.current
 
-    val (versionName, versionCode) = remember {
+    val [versionName, versionCode] = remember {
         try {
             val packageInfo = context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
             (packageInfo.versionName ?: "1.0.0") to (packageInfo.longVersionCode.toString())
@@ -91,7 +107,7 @@ fun AboutScreen() {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AboutContent(
     versionName: String,
@@ -99,16 +115,16 @@ fun AboutContent(
 ) {
     val socialLinks = remember {
         listOf(
-            SocialLink(R.drawable.github_icon, "https://github.com/trlef19"),
-            SocialLink(R.drawable.matrix_icon, "https://matrix.to/#/@lefteristrp24:matrix.org")
+            SocialLink(R.drawable.github_icon, "Github","https://github.com/trlef19"),
+            SocialLink(R.drawable.matrix_icon, "Matrix","https://matrix.to/#/@lefteristrp24:matrix.org")
         )
     }
     val uriHandler = LocalUriHandler.current
-    val activity = LocalContext.current
+    val activity = LocalActivity.current
     WhatHDRTheme {
         Scaffold(
             topBar = {
-                MediumTopAppBar(
+                TopAppBar(
                     colors = topAppBarColors(
                         containerColor = colorScheme.surface,
                         titleContentColor = colorScheme.onSurface,
@@ -120,8 +136,7 @@ fun AboutContent(
                         )
                     },
                     navigationIcon = {
-                        IconButton(onClick = {
-                            activity.startActivity(Intent(activity, MainActivity::class.java))}) {
+                        IconButton(onClick = {activity?.finish()}) {
                             Icon(arrowBack, contentDescription = null)
                         }
                     }
@@ -139,16 +154,18 @@ fun AboutContent(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // App Logo Section
-                Box(modifier = Modifier
-                        .size(200.dp)
-                        .background(colorScheme.primaryContainer, RoundedPolygon(MaterialShapes.Cookie6Sided).toShape(0)),
+                Box(modifier = Modifier.size(200.dp)
+                    .background(
+                        colorScheme.primaryContainer,
+                        remember{ RoundedPolygon(MaterialShapes.Cookie6Sided) }.toShape(0)
+                    ),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_launcher_foreground),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(colorScheme.primary, BlendMode.SrcIn),
-                        modifier = Modifier.size(150.dp)
+                        modifier = Modifier.size(200.dp)
                     )
                 }
 
@@ -156,8 +173,8 @@ fun AboutContent(
 
                 Text(
                     text = "WhatHDR",
-                    style = MyTypography.displayLargeEmphasized,
-                    color = colorScheme.onSurface
+                    fontFamily = AppFonts.QuirkyGoogleSansFlex,
+                    fontSize = 65.sp
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -166,50 +183,52 @@ fun AboutContent(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                Box(modifier = Modifier.fillMaxWidth()){
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            socialLinks.fastForEach {
-                                FilledTonalIconButton(
-                                    onClick = { uriHandler.openUri(it.url) },
-                                    shapes = IconButtonDefaults.shapes(),
-                                    modifier = Modifier.width(60.dp)
-                                ) {
-                                    Icon(
-                                        painterResource(it.icon),
-                                        null,
-                                        modifier = Modifier.size(ButtonDefaults.SmallIconSize)
-                                    )
-                                }
-                            }
-                        }
+                ButtonGroup(overflowIndicator = { menuState ->
+                    ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
+                }) {
+                    //for (i in 0 until 1)
+                    socialLinks.fastForEach {
+                        clickableItem(
+                            { uriHandler.openUri(it.url) },
+                            label = it.label,
+                            icon = { Icon(painterResource(it.icon),null, Modifier.size(ButtonDefaults.SmallIconSize)) })
                     }
+
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Info Cards
-                InfoCard(
-                    icon = person,
-                    label = "Developer",
-                    value = "Lefteris T."
-                )
+                Column {
+                    SegmentedListItem(
+                        modifier= Modifier.padding(2.dp),
+                        leadingContent = { Icon(person,null) },
+                        overlineContent = {Text("Developer")},
+                        content = {Text("trlef19") },
+                        shapes = ListItemDefaults.segmentedShapes(0, count = 3),
+                        colors = ListItemDefaults.colors(containerColor = colorScheme.primaryContainer),
+                    )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    SegmentedListItem(
+                        modifier = Modifier.padding(2.dp),
+                        leadingContent = { Icon(person,null) },
+                        overlineContent = {Text("License")},
+                        content = {Text("GPL-3") },
+                        shapes = ListItemDefaults.segmentedShapes(1, count = 3),
+                        colors = ListItemDefaults.colors(containerColor = colorScheme.primaryContainer),
+                    )
 
-                InfoCard(
-                    icon = license,
-                    label = "License",
-                    value = "GPL-3 License"
-                )
+                    Column {
+                        SegmentedListItem(
+                            modifier= Modifier.padding(2.dp),
+                            leadingContent = { Icon(infoIcon,null) },
+                            overlineContent = {Text("Description")},
+                            content = {Text("An app that informs you whenever HDR content is being played on your device.") },
+                            shapes = ListItemDefaults.segmentedShapes(2, count = 3),
+                            colors = ListItemDefaults.colors(containerColor = colorScheme.primaryContainer),
+                        )
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                InfoCard(
-                    icon = infoIcon,
-                    label = "Description",
-                    value = "An app that informs you whenever HDR content is being played on your device."
-                )
+                    }
+                }
             }
         }
     }
@@ -219,7 +238,7 @@ fun AboutContent(
 private fun InfoCard(icon: ImageVector, label: String, value: String) {
     Surface(
         color = colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
+        shape = shapes.large,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -249,6 +268,7 @@ private fun InfoCard(icon: ImageVector, label: String, value: String) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VersionPill(versionName: String, versionCode: String) {
     Row(
@@ -256,30 +276,30 @@ private fun VersionPill(versionName: String, versionCode: String) {
         modifier = Modifier
             .clip(CircleShape)
             .background(colorScheme.secondaryContainer)
-            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
         Text(
             text = "v$versionName",
             modifier = Modifier.padding(horizontal = 12.dp),
             style = MyTypography.labelLarge,
-            color = colorScheme.onSecondaryContainer
+            fontSize = 18.sp
         )
         Surface(
             color = colorScheme.secondary,
-            shape = CircleShape
+            shape = remember { RoundedPolygon(MaterialShapes.Clover8Leaf) }.toShape(0)
         ) {
             Text(
                 text = versionCode,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
                 style = MyTypography.labelSmall,
-                color = colorScheme.onSecondary,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(wallpaper = Wallpapers.GREEN_DOMINATED_EXAMPLE)
 @Composable
 private fun AboutScreenPreview() {
     AboutContent(
@@ -287,8 +307,3 @@ private fun AboutScreenPreview() {
         versionCode = "0"
     )
 }
-
-data class SocialLink(
-    val icon: Int,
-    val url: String
-)
