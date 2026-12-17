@@ -3,6 +3,7 @@ package com.app.whathdr
 import android.content.Intent
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import androidx.compose.runtime.collectAsState
 
 class HdrTile: TileService() {
 
@@ -17,31 +18,31 @@ class HdrTile: TileService() {
         super.onClick()
         val tile = qsTile?: return
         //if click is not supported, its ignored
-        if(!MainActivity.AppState.isHdrSupported) return
+        if(!isDisplayHDR(this)) return
 
-        val isActivated = (tile.state == Tile.STATE_ACTIVE)
         val intent = Intent(this, HDRService::class.java)
-        if (isActivated) {
+        if (HDRService.isRunning.value) {
             intent.action = HDRService.Actions.STOP.toString()
             tile.state = Tile.STATE_INACTIVE
+            stopService(intent)
         }
         else {
             intent.action = HDRService.Actions.START.toString()
             tile.state = Tile.STATE_ACTIVE
+            this.startForegroundService(intent)
         }
-        this.startService(intent)
         tile.updateTile()
     }
 
     private fun updateTileState() {
         val myTile = qsTile?: return
 
-        if(!MainActivity.AppState.isHdrSupported) {
+        if(!isDisplayHDR(this)) {
             myTile.state = Tile.STATE_UNAVAILABLE
             myTile.updateTile()
             return
         }
-        myTile.state = if (HDRService.isRunning) {
+        myTile.state = if (HDRService.isRunning.value) {
             Tile.STATE_ACTIVE
         } else {
             Tile.STATE_INACTIVE

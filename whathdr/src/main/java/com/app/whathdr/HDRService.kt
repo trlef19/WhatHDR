@@ -3,11 +3,16 @@ package com.app.whathdr
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.content.ComponentName
 import android.content.Intent
 import android.hardware.display.DisplayManager
 import android.os.IBinder
+import android.service.quicksettings.TileService
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class HDRService : Service() {
 
@@ -34,9 +39,10 @@ class HDRService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
     companion object {
-        var isRunning = false
-        private set
+        private val _isRunningFlow = MutableStateFlow(false)
+        val isRunning: StateFlow<Boolean> = _isRunningFlow.asStateFlow()
     }
+
     override fun onCreate() {
         super.onCreate()
         displayManager = getSystemService(DISPLAY_SERVICE) as DisplayManager
@@ -59,15 +65,17 @@ class HDRService : Service() {
             .setOngoing(true)
             .build()
 
+        _isRunningFlow.value = true
         startForeground(1, notification)
-        isRunning = true
+        TileService.requestListeningState(this, ComponentName(this, HdrTile::class.java))
         displayManager.registerDisplayListener(displayListener, null)
     }
 
     private fun stopService() {
+        _isRunningFlow.value = false
+        TileService.requestListeningState(this, ComponentName(this, HdrTile::class.java))
         displayManager.unregisterDisplayListener(displayListener)
         stopForeground(STOP_FOREGROUND_REMOVE)
-        isRunning = false
         stopSelf()
     }
 
@@ -89,6 +97,8 @@ class HDRService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        _isRunningFlow.value = false
+        TileService.requestListeningState(this, ComponentName(this, HdrTile::class.java))
         displayManager.unregisterDisplayListener(displayListener)
     }
 

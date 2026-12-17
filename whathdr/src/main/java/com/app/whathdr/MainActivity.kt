@@ -40,6 +40,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,7 +122,8 @@ fun HDRApp(isHDR: Boolean = true, hdrCapabilities: IntArray = intArrayOf(HDR_TYP
 
 
 
-
+/**
+ * @return Returns if display supports hdrSdrRatio*/
 fun isDisplayHDR(context: Context): Boolean {
     val displayManager = context.getSystemService(DISPLAY_SERVICE) as DisplayManager
     val display = displayManager.getDisplay(Display.DEFAULT_DISPLAY)
@@ -169,7 +171,7 @@ fun HdrList(innerPadding: PaddingValues, hdrCapabilities: IntArray, context: Con
                 ExpandableHdrItem(index, hdrCapabilities.size, hdrInfo)
             }
         }
-        var checked by remember { mutableStateOf(HDRService.isRunning) }
+        val checked by HDRService.isRunning.collectAsState()
 
         ElevatedCard(
             modifier = Modifier
@@ -178,14 +180,17 @@ fun HdrList(innerPadding: PaddingValues, hdrCapabilities: IntArray, context: Con
                 .toggleable(
                     value = checked,
                     onValueChange = { isChecked ->
-                        checked = isChecked
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                         val intent = Intent(context, HDRService::class.java)
 
-                        if (isChecked) intent.action = HDRService.Actions.START.toString()
-                        else intent.action = HDRService.Actions.STOP.toString()
+                        if (isChecked) {
+                            intent.action = HDRService.Actions.START.toString()
+                            context.startForegroundService(intent)
+                        } else {
+                            intent.action = HDRService.Actions.STOP.toString()
+                            context.stopService(intent)
+                        }
 
-                        context.startService(intent)
                     },
                     role = Role.Switch
                 ),
