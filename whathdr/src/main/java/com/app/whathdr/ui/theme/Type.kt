@@ -23,7 +23,7 @@ object AppFonts {
             weight = FontWeight.Normal,
             variationSettings = FontVariation.Settings(
                 FontVariation.weight(900),      // Super Black
-                FontVariation.width(30f),       // Condensed
+                FontVariation.width(36f),       // Condensed
                 FontVariation.slant(-12f),      // Backslant
                 FontVariation.Setting("opsz", 10f),
                 FontVariation.Setting("GRAD", 150f)
