@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.app.whathdr"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.app.whathdr"
@@ -49,8 +49,8 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.compose.ui:ui-tooling-preview:1.13.1")
     implementation("androidx.compose.ui:ui:1.13.1")
-    implementation("com.google.accompanist:accompanist-flowlayout:0.36.0")
-    implementation("androidx.core:core-ktx:1.19.1")
+    //implementation("com.google.accompanist:accompanist-flowlayout:0.36.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.ui:ui")
